@@ -179,14 +179,13 @@ static ssize_t amebad_erase_block(size_t page)
 	device_mutex_lock(RT_DEV_LOCK_FLASH);
 	/* do erase */
 	address = page * CONFIG_AMEBAD_FLASH_BLOCK_SIZE;
-	flash_erase_block(NULL, address);
 	ret = amebad_flash_erase_verify(address, EraseBlock);
+	if (ret != OK) {
+		flash_erase_block(NULL, address);
+	}
 	device_mutex_unlock(RT_DEV_LOCK_FLASH);
 
-	if (ret != OK) {
-		ret = -EIO;
-	}
-	return ret;
+	return OK;
 }
 
 static int amebad_erase(FAR struct mtd_dev_s *dev, off_t startblock, size_t nblocks)
