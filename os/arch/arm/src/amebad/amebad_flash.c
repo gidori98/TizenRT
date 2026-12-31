@@ -147,11 +147,6 @@ static ssize_t amebad_erase_sector(size_t page)
 	uint32_t address;
 	ssize_t ret;
 
-	if (page > (AMEBAD_START_SECOTR + AMEBAD_NSECTORS)) {
-		dbg("Invalid page number\n");
-		return -EFAULT;
-	}
-
 	device_mutex_lock(RT_DEV_LOCK_FLASH);
 	/* do erase */
 	address = page * CONFIG_AMEBAD_FLASH_BLOCK_SIZE;
@@ -171,11 +166,6 @@ static ssize_t amebad_erase_block(size_t page)
 	uint32_t address;
 	ssize_t ret;
 
-	if (page > (AMEBAD_START_SECOTR + AMEBAD_NSECTORS)) {
-		dbg("Invalid page number\n");
-		return -EFAULT;
-	}
-
 	device_mutex_lock(RT_DEV_LOCK_FLASH);
 	/* do erase */
 	address = page * CONFIG_AMEBAD_FLASH_BLOCK_SIZE;
@@ -191,6 +181,12 @@ static ssize_t amebad_erase_block(size_t page)
 static int amebad_erase(FAR struct mtd_dev_s *dev, off_t startblock, size_t nblocks)
 {
 	ssize_t result;
+
+	if (startblock < 0 || (size_t)startblock > AMEBAD_NSECTORS || nblocks > AMEBAD_NSECTORS - (size_t)startblock) {
+		dbg("Invalid erase range\n");
+		return -EFAULT;
+	}
+
 	startblock += AMEBAD_START_SECOTR;
 
 	/* Erase the specified blocks and return status (OK or a negated errno) */
