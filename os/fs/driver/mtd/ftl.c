@@ -255,13 +255,15 @@ static ssize_t ftl_flush(FAR void *priv, FAR const uint8_t *buffer, off_t startb
 			return -EIO;
 		}
 
-		/* Then erase the erase block */
+		/* Erase unless the MTD confirms the block is already erased. */
 
 		eraseblock = rwblock / dev->blkper;
-		ret        = MTD_ERASE(dev->mtd, eraseblock, 1);
-		if (ret < 0) {
-			dbg("ERROR: Erase block=%d failed: %d\n", eraseblock, ret);
-			return ret;
+		if (MTD_IOCTL(dev->mtd, MTDIOC_ISERASED, (unsigned long)eraseblock) != 1) {
+			ret = MTD_ERASE(dev->mtd, eraseblock, 1);
+			if (ret < 0) {
+				dbg("ERROR: Erase block=%d failed: %d\n", eraseblock, ret);
+				return ret;
+			}
 		}
 
 		/* Copy the user data at the end of the buffered erase block */
@@ -300,13 +302,15 @@ static ssize_t ftl_flush(FAR void *priv, FAR const uint8_t *buffer, off_t startb
 	/* How handle full erase pages in the middle */
 
 	while (remaining >= dev->blkper) {
-		/* Erase the erase block */
+		/* Erase unless the MTD confirms the block is already erased. */
 
 		eraseblock = alignedblock / dev->blkper;
-		ret        = MTD_ERASE(dev->mtd, eraseblock, 1);
-		if (ret < 0) {
-			dbg("ERROR: Erase block=%d failed: %d\n", eraseblock, ret);
-			return ret;
+		if (MTD_IOCTL(dev->mtd, MTDIOC_ISERASED, (unsigned long)eraseblock) != 1) {
+			ret = MTD_ERASE(dev->mtd, eraseblock, 1);
+			if (ret < 0) {
+				dbg("ERROR: Erase block=%d failed: %d\n", eraseblock, ret);
+				return ret;
+			}
 		}
 
 		/* Write a full erase back to flash */
@@ -338,13 +342,15 @@ static ssize_t ftl_flush(FAR void *priv, FAR const uint8_t *buffer, off_t startb
 			return -EIO;
 		}
 
-		/* Then erase the erase block */
+		/* Erase unless the MTD confirms the block is already erased. */
 
 		eraseblock = alignedblock / dev->blkper;
-		ret        = MTD_ERASE(dev->mtd, eraseblock, 1);
-		if (ret < 0) {
-			dbg("ERROR: Erase block=%d failed: %d\n", eraseblock, ret);
-			return ret;
+		if (MTD_IOCTL(dev->mtd, MTDIOC_ISERASED, (unsigned long)eraseblock) != 1) {
+			ret = MTD_ERASE(dev->mtd, eraseblock, 1);
+			if (ret < 0) {
+				dbg("ERROR: Erase block=%d failed: %d\n", eraseblock, ret);
+				return ret;
+			}
 		}
 
 		/* Copy the user data at the beginning the buffered erase block */

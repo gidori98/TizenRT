@@ -473,6 +473,15 @@ static int part_ioctl(FAR struct mtd_dev_s *dev, int cmd, unsigned long arg)
 	}
 	break;
 
+	case MTDIOC_ISERASED: {
+		if (arg >= (unsigned long)priv->neraseblocks) {
+			ret = -ENXIO;
+			break;
+		}
+		ret = MTD_IOCTL(priv->parent, cmd, priv->firstblock / priv->blkpererase + arg);
+	}
+	break;
+
 	default: {
 		/* Pass any unhandled ioctl() calls to the underlying driver */
 

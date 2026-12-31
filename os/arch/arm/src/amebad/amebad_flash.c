@@ -363,6 +363,21 @@ static int amebad_ioctl(FAR struct mtd_dev_s *dev, int cmd, unsigned long arg)
 	}
 	break;
 
+	case MTDIOC_ISERASED: {
+		uint32_t address;
+
+		if (arg >= (unsigned long)priv->nsectors) {
+			ret = -EFAULT;
+			break;
+		}
+
+		address = FLASH_FS_START + arg * CONFIG_AMEBAD_FLASH_BLOCK_SIZE;
+		device_mutex_lock(RT_DEV_LOCK_FLASH);
+		ret = amebad_flash_erase_verify(address, EraseSector) == OK;
+		device_mutex_unlock(RT_DEV_LOCK_FLASH);
+	}
+	break;
+
 	case MTDIOC_XIPBASE:
 	default:
 		ret = -ENOTTY;			/* Bad command */

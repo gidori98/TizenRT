@@ -340,6 +340,10 @@
 #define MTDIOC_ERASESECTORS	_MTDIOC(0x0006)	/* IN: Pointer to mtd_erase_s structure
 											 * OUT: None */
 
+#define MTDIOC_ISERASED		_MTDIOC(0x0007)	/* IN: Device-relative erase block number
+											 * RET: 1 if erased, 0 if not erased,
+											 *      or a negated errno */
+
 /* TinyAra ARP driver ioctl definitions (see include/netinet/arp.h) *******************/
 
 #define _ARPIOCVALID(c)   (_IOC_TYPE(c) == _ARPIOCBASE)
